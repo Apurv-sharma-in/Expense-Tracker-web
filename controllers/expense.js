@@ -37,10 +37,25 @@ const addExpense = async (req, res) => {
 
 const getAllExpense = async (req, res) => {
   try {
-    const fetchAllUser = await createExpenseTable.findAll({
-      where: { userId: req.user.userId }
+    const page = Number(req.query.page)||1;
+    const limit = Number(req.query.limit) || 10 ;
+    const offset =(page-1)*limit;
+
+    const {count,rows} = await createExpenseTable.findAndCountAll({
+      where: { userId: req.user.userId },
+      limit:limit,
+      offset:offset,
+      order:[['id','DESC']]
     });
-    res.status(200).json(fetchAllUser);
+    res.status(200).json({
+      expenses:rows,
+      currentPage:page,
+      hasNextPage: limit * page < count,
+      nextPage: page + 1,
+      hasPreviousPage: page > 1,
+      previousPage: page - 1,
+      lastPage: Math.ceil(count / limit)
+    });
   } catch (error) {
     res.status(500).json("Unabel to Fetch Expense");
   }

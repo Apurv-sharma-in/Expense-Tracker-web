@@ -12,8 +12,7 @@
     <header>
         <button id="byPremium" type="button">Buy Premium Membership</button>
         <button id="learderBoard" style="display: none;" type="button">Leader Board</button>
-        <!-- Moved into header so all users can open the report screen -->
-        <button id="showReportBtn" style="background-color: #008b8b;" type="button">Day to Day Expenses</button>
+        <button id="showReportBtn" style="background-color: #008b8b; display: none; "  type="button">Day to Day Expenses</button>
     </header>
 
     <div class="addItem" id="expenseSection">
@@ -41,6 +40,8 @@
             <button type="submit" id="addExpense">Add Item</button>
         </form>
         <ul id="list"></ul>
+        <div id="pagination" style="margin-top: 16px; display: flex; justify-content: center; gap: 8px;"></div>
+
     </div>
 
     <div class="leaderboardContainer" id="leaderboardSection" style="display: none;">
@@ -69,7 +70,6 @@
         <h3 id="reportYear" style="text-align: center; margin: 4px 0;">2026</h3>
         <h4 id="reportMonth" style="text-align: center; margin: 4px 0 14px 0;">November 2026</h4>
 
-        <!-- Table 1: Day to Day Expenses & Income -->
         <table border="1" style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 24px;">
             <thead>
                 <tr style="background-color: #008b8b; color: white;">
@@ -84,7 +84,6 @@
             <tfoot id="reportTableFoot" style="background-color: #e0f2fe; font-weight: bold;"></tfoot>
         </table>
 
-        <!-- Table 2: Yearly Report -->
         <h4 style="text-align: center; margin-bottom: 8px;">Yearly Report</h4>
         <table border="1" style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 24px;">
             <thead>
@@ -98,7 +97,6 @@
             <tbody id="yearlyReportBody"></tbody>
         </table>
 
-        <!-- Table 3: Notes Report -->
         <h4 id="notesReportHeading" style="text-align: center; margin-bottom: 8px;">Notes Report 2026</h4>
         <table border="1" style="width: 100%; border-collapse: collapse; font-size: 14px;">
             <thead>

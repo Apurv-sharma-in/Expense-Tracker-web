@@ -8,7 +8,7 @@ const backToExpensesBtn = document.getElementById('backToExpensesBtn');
 const expenseSection = document.getElementById('expenseSection');
 const descriptionInput = document.getElementById("description");
 const category = document.getElementById("category");
-
+const showReport = document.getElementById('showReportBtn');
 if (!token) {
   window.location.href = "index.html";
 }
@@ -22,6 +22,7 @@ function showPremiumUI() {
   buyPremium.style.backgroundColor = "#16a34a";
   buyPremium.style.cursor = "default";
   leaderboardBtn.style.display='inline-block'
+  showReport.style.display='block'
 }
 
 if (localStorage.getItem("isPremium") === "true") {
@@ -188,11 +189,6 @@ leaderboardBtn.addEventListener('click', async () => {
     }
 }); 
 
-
-
-
-
-
 // Switch back to Expense Dashboard view
 backToExpensesBtn.addEventListener('click', () => {
     leaderboardSection.style.display = 'none';
@@ -216,18 +212,18 @@ const notesReportBody = document.getElementById("notesReportBody");
 
 let cachedExpenses = [];
 
-function updateDownloadButtonState() {
-  const isPremium = localStorage.getItem("isPremium") === "true";
-  downloadReportBtn.disabled = !isPremium;
-  downloadReportBtn.style.opacity = isPremium ? "1" : "0.5";
-  downloadReportBtn.style.cursor = isPremium ? "pointer" : "not-allowed";
-}
-updateDownloadButtonState();
+// function updateDownloadButtonState() {
+//   const isPremium = localStorage.getItem("isPremium") === "true";
+//   downloadReportBtn.disabled = !isPremium;
+//   downloadReportBtn.style.opacity = isPremium ? "1" : "0.5";
+//   downloadReportBtn.style.cursor = isPremium ? "pointer" : "not-allowed";
+// }
+// updateDownloadButtonState();
 
 showReportBtn.addEventListener("click", async () => {
   try {
-    const response = await axios.get("http://localhost:3000/user/", config);
-    cachedExpenses = response.data;
+    const response = await axios.get("http://localhost:3000/user?page=1&limit=1000", config);
+    cachedExpenses = response.data.expenses;
 
     const now = new Date();
     document.getElementById("reportTimestamp").textContent = now.toLocaleString("en-IN");
@@ -242,7 +238,7 @@ showReportBtn.addEventListener("click", async () => {
     leaderboardSection.style.display = "none";
     reportSection.style.display = "block";
 
-    updateDownloadButtonState();
+    // updateDownloadButtonState();
     renderReportTables(reportFilter.value);
   } catch (error) {
     console.error("Failed to load report:", error);
@@ -355,6 +351,74 @@ downloadReportBtn.addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(url);
 });
+
+
+
+const paginationDiv = document.getElementById("pagination");
+
+async function display(page = 1) {
+  try {
+    const ul = document.getElementById("list");
+    const response = await axios.get(`http://localhost:3000/user?page=${page}`, config);
+    const { expenses, ...pageData } = response.data;
+    ul.innerHTML = "";
+
+    expenses.forEach((user) => {
+      const li = document.createElement("li");
+      li.textContent =
+        user.amount + " " + user.description + " " + user.category;
+
+      const addDeleteButton = document.createElement("button");
+      addDeleteButton.type = "button";
+      addDeleteButton.textContent = " Delete ";
+
+      addDeleteButton.addEventListener("click", async () => {
+        try {
+          await axios.delete(`http://localhost:3000/user/${user.id}`, config);
+          display(page);
+        } catch (error) {
+          console.error("Delete Error", error);
+        }
+      });
+
+      li.appendChild(addDeleteButton);
+      ul.appendChild(li);
+    });
+
+    showPagination(pageData);
+  } catch (error) {
+    console.error("Error fetching paginated expenses:", error);
+  }
+}
+
+function showPagination({ currentPage, hasNextPage, nextPage, hasPreviousPage, previousPage }) {
+  paginationDiv.innerHTML = "";
+
+  if (hasPreviousPage) {
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.textContent = `Prev (${previousPage})`;
+    prevBtn.addEventListener("click", () => display(previousPage));
+    paginationDiv.appendChild(prevBtn);
+  }
+
+  const currBtn = document.createElement("button");
+  currBtn.type = "button";
+  currBtn.textContent = `Page ${currentPage}`;
+  currBtn.style.backgroundColor = "#16a34a";
+  currBtn.addEventListener("click", () => display(currentPage));
+  paginationDiv.appendChild(currBtn);
+
+  if (hasNextPage) {
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.textContent = `Next (${nextPage})`;
+    nextBtn.addEventListener("click", () => display(nextPage));
+    paginationDiv.appendChild(nextBtn);
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => display(1));
 
 
 window.addEventListener("DOMContentLoaded", display);
