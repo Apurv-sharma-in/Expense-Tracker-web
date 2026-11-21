@@ -138,66 +138,67 @@ descriptionInput.addEventListener("input", async () => {
 });
 
 
-async function display() {
-  try {
-    const ul = document.getElementById("list");
-    ul.innerHTML = "";
-    const response = await axios.get("http://localhost:3000/user/", config);
-    response.data.forEach((user) => {
-      const li = document.createElement("li");
-      li.textContent =
-        user.amount + " " + user.description + " " + user.category;
+// async function display() {
+//   try {
+//     const ul = document.getElementById("list");
+//     ul.innerHTML = "";
+//     const response = await axios.get("http://localhost:3000/user/", config);
+//     response.data.forEach((user) => {
+//       const li = document.createElement("li");
+//       li.textContent =
+//         user.amount + " " + user.description + " " + user.category;
 
-      const addDeleteButton = document.createElement("button");
-      addDeleteButton.type = "button";
-      addDeleteButton.textContent = " Delete ";
+//       const addDeleteButton = document.createElement("button");
+//       addDeleteButton.type = "button";
+//       addDeleteButton.textContent = " Delete ";
 
-      addDeleteButton.addEventListener("click", async () => {
-        try {
-          await axios.delete(`http://localhost:3000/user/${user.id}`, config);
-          display();
-        } catch (error) {
-          console.error("Delete Error", error);
-        }
-      });
+//       addDeleteButton.addEventListener("click", async () => {
+//         try {
+//           await axios.delete(`http://localhost:3000/user/${user.id}`, config);
+//           display();
+//         } catch (error) {
+//           console.error("Delete Error", error);
+//         }
+//       });
 
-      li.appendChild(addDeleteButton);
-      ul.appendChild(li);
-    });
+//       li.appendChild(addDeleteButton);
+//       ul.appendChild(li);
+//     });
 
-leaderboardBtn.addEventListener('click', async () => {
-    try {
-        const response = await axios.get('http://localhost:3000/premium/leaderboard', config);
+// leaderboardBtn.addEventListener('click', async () => {
+//     try {
+//       console.log("button press ")
+//         const response = await axios.get('http://localhost:3000/premium/leaderboard', config);
 
-        expenseSection.style.display = 'none';
-        leaderboardSection.style.display = 'block';
-        leaderboardList.innerHTML = '';
+//         expenseSection.style.display = 'none';
+//         leaderboardSection.style.display = 'block';
+//         leaderboardList.innerHTML = '';
 
-        response.data.forEach((entry, index) => {
-            const li = document.createElement('li');
-            li.style.padding = '12px 16px';
-            li.style.marginBottom = '10px';
-            li.style.background = '#f9f9f9';
-            li.style.borderLeft = '5px solid #2563eb';
-            li.style.borderRadius = '4px';
-            li.textContent = `#${index + 1} - ${entry.name} : Total Expense ₹${entry.totalExpense ||0}`;
-            leaderboardList.appendChild(li);
-        });
-    } catch (error) {
-        console.error('Error loading leaderboard:', error);
-        alert('Could not load leaderboard');
-    }
-}); 
+//         response.data.forEach((entry, index) => {
+//             const li = document.createElement('li');
+//             li.style.padding = '12px 16px';
+//             li.style.marginBottom = '10px';
+//             li.style.background = '#f9f9f9';
+//             li.style.borderLeft = '5px solid #2563eb';
+//             li.style.borderRadius = '4px';
+//             li.textContent = `#${index + 1} - ${entry.name} : Total Expense ₹${entry.totalExpense ||0}`;
+//             leaderboardList.appendChild(li);
+//         });
+//     } catch (error) {
+//         console.error('Error loading leaderboard:', error);
+//         alert('Could not load leaderboard');
+//     }
+// }); 
 
-// Switch back to Expense Dashboard view
-backToExpensesBtn.addEventListener('click', () => {
-    leaderboardSection.style.display = 'none';
-    expenseSection.style.display = 'block';
-});
-  } catch (error) {
-    console.error("Form is not working");
-  }
-}
+// // Switch back to Expense Dashboard view
+// backToExpensesBtn.addEventListener('click', () => {
+//     leaderboardSection.style.display = 'none';
+//     expenseSection.style.display = 'block';
+// });
+//   } catch (error) {
+//     console.error("Form is not working");
+//   }
+// }
 
 // --- Day to Day Expenses Report & CSV Download Functionality ---
 const showReportBtn = document.getElementById("showReportBtn");
@@ -355,13 +356,28 @@ downloadReportBtn.addEventListener("click", () => {
 
 
 const paginationDiv = document.getElementById("pagination");
+const itemsPerPageSelect = document.getElementById("itemsPerPage");
+
+const savedLimit = localStorage.getItem("itemsPerPage") || "10";
+itemsPerPageSelect.value = savedLimit;
+
+
+itemsPerPageSelect.addEventListener("change", (e) => {
+  localStorage.setItem("itemsPerPage", e.target.value);
+  display(1);
+});
 
 async function display(page = 1) {
   try {
     const ul = document.getElementById("list");
-    const response = await axios.get(`http://localhost:3000/user?page=${page}`, config);
+     const limit = Number(localStorage.getItem("itemsPerPage")) || 10;
+    const response = await axios.get(`http://localhost:3000/user?page=${page}&limit=${limit}`, config);
     const { expenses, ...pageData } = response.data;
     ul.innerHTML = "";
+
+     if (expenses.length === 0 && page > 1) {
+      return display(page - 1);
+    }
 
     expenses.forEach((user) => {
       const li = document.createElement("li");
@@ -390,6 +406,36 @@ async function display(page = 1) {
     console.error("Error fetching paginated expenses:", error);
   }
 }
+leaderboardBtn.addEventListener("click", async () => {
+  try {
+    console.log("button press");
+    const response = await axios.get("http://localhost:3000/premium/leaderboard", config);
+
+    expenseSection.style.display = "none";
+    reportSection.style.display = "none";
+    leaderboardSection.style.display = "block";
+    leaderboardList.innerHTML = "";
+
+    response.data.forEach((entry, index) => {
+      const li = document.createElement("li");
+      li.style.padding = "12px 16px";
+      li.style.marginBottom = "10px";
+      li.style.background = "#f9f9f9";
+      li.style.borderLeft = "5px solid #2563eb";
+      li.style.borderRadius = "4px";
+      li.textContent = `#${index + 1} - ${entry.name} : Total Expense ₹${entry.totalExpense || 0}`;
+      leaderboardList.appendChild(li);
+    });
+  } catch (error) {
+    console.error("Error loading leaderboard:", error);
+    alert("Could not load leaderboard");
+  }
+});
+
+backToExpensesBtn.addEventListener("click", () => {
+  leaderboardSection.style.display = "none";
+  expenseSection.style.display = "block";
+})
 
 function showPagination({ currentPage, hasNextPage, nextPage, hasPreviousPage, previousPage }) {
   paginationDiv.innerHTML = "";
@@ -420,5 +466,3 @@ function showPagination({ currentPage, hasNextPage, nextPage, hasPreviousPage, p
 
 window.addEventListener("DOMContentLoaded", () => display(1));
 
-
-window.addEventListener("DOMContentLoaded", display);
