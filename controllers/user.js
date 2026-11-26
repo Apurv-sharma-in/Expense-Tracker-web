@@ -3,7 +3,7 @@ const userTable = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require('jsonwebtoken');
 const sequelize = require("../utils/db");
-const secretKey = 'a8f5f167f44f4964e6c998dee827110c84928374659102938475610293847561';
+const secretKey = process.env.JWT_SECRET;
 
 const createUser = async (req, res) => {
   try {

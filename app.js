@@ -1,14 +1,23 @@
-require('dotenv').config();//ai key
+require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
-const app = express();
-//ai
- const ai = require('./services/genAi')
-//ai
-//connect db 
-const db = require("./utils/db");
+const cors = require('cors');
+const morgan = require('morgan');
 
-//router 
+
+const app = express();
+
+const accessLogStream = fs.createWriteStream(
+    path.join(__dirname, 'access.log'),
+    { flags: 'a' }
+);
+
+
+const ai = require('./services/genAi')
+const db = require("./utils/db");
 const userRouter = require('./routes/user')
+
 
 //moudle
 const user = require('./models/user');
@@ -28,9 +37,10 @@ forgotPasswordRequest.belongsTo(user);
 //TABLE RELATIONSHIP 
 
 
-const cors = require('cors');
 app.use(cors());
 app.use(express.json());
+app.use(morgan('combined', { stream: accessLogStream }));
+
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/user',userRouter);
@@ -38,10 +48,11 @@ app.use('/purchase',userRouter)
 app.use('/premium',userRouter)
 app.use('/password',userRouter)
 
+// app.use(helmet());
 
 
 db.sync().then(()=>{
-    app.listen(3000,()=>{
+    app.listen(process.env.PORT || 3000,()=>{
         console.log('Server is Running');
     })
 }).catch((err)=>{

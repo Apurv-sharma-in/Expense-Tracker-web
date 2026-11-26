@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const secretKey = 'a8f5f167f44f4964e6c998dee827110c84928374659102938475610293847561';
+const secretKey = process.env.JWT_SECRET;
 
 const authentication = (req,res,next)=>{
     try {
