@@ -33,7 +33,7 @@ const forgetPassword = async (req, res) => {
 
         await t.commit();
 
-        const resetUrl = `http://localhost:3000/password/resetpassword/${requestId}`;
+        const resetUrl = `/password/resetpassword/${requestId}`;
         await sendResetEmail(email, resetUrl);
 
         return res.status(200).json({ message: 'Password reset link sent to your email!' });

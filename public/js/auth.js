@@ -35,7 +35,7 @@ form.addEventListener("submit", async (e) => {
   const password = document.getElementById("password").value;
 
   try {
-    const response = await axios.post("http://localhost:3000/user/signup", {
+    const response = await axios.post("/user/signup", {
       name: name,
       email: email,
       password: password,
@@ -74,7 +74,7 @@ loginForm.addEventListener("submit", async (e) => {
   const password = document.getElementById("loginPassword").value;
 
   try {
-    const loginResponse = await axios.post("http://localhost:3000/user/login", {
+    const loginResponse = await axios.post("/user/login", {
       email: email,
       password: password,
     });
@@ -117,7 +117,7 @@ forgetBtn.addEventListener('click',()=>{
     e.preventDefault();
     const email = document.getElementById('resetEmail').value.trim();
     try {
-      const response = await axios.post('http://localhost:3000/password/forgotpassword',{email});
+      const response = await axios.post('/password/forgotpassword',{email});
         alert(response.data.message || 'Password reset link sent to your email!');
         forgetPasswordForm.reset();
          forgetPasswordDiv.style.display = 'none';

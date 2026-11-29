@@ -33,7 +33,7 @@ buyPremium.addEventListener("click", async () => {
   try {
     const cashfree = Cashfree({ mode: "sandbox" });
     const response = await axios.post(
-      "http://localhost:3000/purchase/premiummembership",
+      "/purchase/premiummembership",
       {},
       config,
     );
@@ -53,7 +53,7 @@ buyPremium.addEventListener("click", async () => {
 async function verifyTransaction(orderId) {
   try {
     const response = await axios.post(
-      "http://localhost:3000/purchase/updatetransactionstatus",
+      "/purchase/updatetransactionstatus",
       { order_id: orderId },
       config,
     );
@@ -79,7 +79,7 @@ addBtn.addEventListener("click", async (e) => {
 
   try {
     await axios.post(
-      "http://localhost:3000/user/",
+      "/user/",
       {
         amount,
         description,
@@ -114,7 +114,7 @@ descriptionInput.addEventListener("input", async () => {
   
   try {
     const response = await axios.post(
-      "http://localhost:3000/user/suggestCategory",
+      "/user/suggestCategory",
       { description },
       config
     );
@@ -142,7 +142,7 @@ descriptionInput.addEventListener("input", async () => {
 //   try {
 //     const ul = document.getElementById("list");
 //     ul.innerHTML = "";
-//     const response = await axios.get("http://localhost:3000/user/", config);
+//     const response = await axios.get("/user/", config);
 //     response.data.forEach((user) => {
 //       const li = document.createElement("li");
 //       li.textContent =
@@ -154,7 +154,7 @@ descriptionInput.addEventListener("input", async () => {
 
 //       addDeleteButton.addEventListener("click", async () => {
 //         try {
-//           await axios.delete(`http://localhost:3000/user/${user.id}`, config);
+//           await axios.delete(`/user/${user.id}`, config);
 //           display();
 //         } catch (error) {
 //           console.error("Delete Error", error);
@@ -168,7 +168,7 @@ descriptionInput.addEventListener("input", async () => {
 // leaderboardBtn.addEventListener('click', async () => {
 //     try {
 //       console.log("button press ")
-//         const response = await axios.get('http://localhost:3000/premium/leaderboard', config);
+//         const response = await axios.get('/premium/leaderboard', config);
 
 //         expenseSection.style.display = 'none';
 //         leaderboardSection.style.display = 'block';
@@ -223,7 +223,7 @@ let cachedExpenses = [];
 
 showReportBtn.addEventListener("click", async () => {
   try {
-    const response = await axios.get("http://localhost:3000/user?page=1&limit=1000", config);
+    const response = await axios.get("/user?page=1&limit=1000", config);
     cachedExpenses = response.data.expenses;
 
     const now = new Date();
@@ -339,7 +339,7 @@ downloadReportBtn.addEventListener("click", async () => {
   if (localStorage.getItem("isPremium") !== "true") return;
 
   try {
-    const response = await axios.get("http://localhost:3000/user/download", config);
+    const response = await axios.get("/user/download", config);
 
     if (response.status === 200 && response.data.fileUrl) {
       const a = document.createElement("a");
@@ -359,7 +359,7 @@ downloadReportBtn.addEventListener("click", async () => {
 
 async function fetchDownloadHistory() {
   try {
-    const response = await axios.get("http://localhost:3000/user/download-history", config);
+    const response = await axios.get("/user/download-history", config);
     const historyList = document.getElementById("downloadHistoryList");
     historyList.innerHTML = "";
 
@@ -395,7 +395,7 @@ async function display(page = 1) {
   try {
     const ul = document.getElementById("list");
      const limit = Number(localStorage.getItem("itemsPerPage")) || 10;
-    const response = await axios.get(`http://localhost:3000/user?page=${page}&limit=${limit}`, config);
+    const response = await axios.get(`/user?page=${page}&limit=${limit}`, config);
     const { expenses, ...pageData } = response.data;
     ul.innerHTML = "";
 
@@ -414,7 +414,7 @@ async function display(page = 1) {
 
       addDeleteButton.addEventListener("click", async () => {
         try {
-          await axios.delete(`http://localhost:3000/user/${user.id}`, config);
+          await axios.delete(`/user/${user.id}`, config);
           display(page);
         } catch (error) {
           console.error("Delete Error", error);
@@ -433,7 +433,7 @@ async function display(page = 1) {
 leaderboardBtn.addEventListener("click", async () => {
   try {
     console.log("button press");
-    const response = await axios.get("http://localhost:3000/premium/leaderboard", config);
+    const response = await axios.get("/premium/leaderboard", config);
 
     expenseSection.style.display = "none";
     reportSection.style.display = "none";
