@@ -24,6 +24,7 @@ const user = require('./models/user');
 const expense = require('./models/expense');
 const order= require('./models/order');
 const forgotPasswordRequest = require('./models/forgotPasswordRequest');
+const downlodeFileHistory = require('./models/downlodeFilesHistory');
 //TABLE RELATIONSHIP 
 user.hasMany(expense);
 expense.belongsTo(user);
@@ -34,6 +35,8 @@ order.belongsTo(user);
 user.hasMany(forgotPasswordRequest);
 forgotPasswordRequest.belongsTo(user);
 
+user.hasMany(downlodeFileHistory);
+downlodeFileHistory.belongsTo(user);
 //TABLE RELATIONSHIP 
 
 

@@ -1,6 +1,8 @@
 const sequelize = require("../utils/db");
 const createExpenseTable = require("../models/expense");
 const user = require("../models/user");
+const DownloadedFile = require('../models/downlodeFilesHistory');
+const AWS = require("aws-sdk");
 const {predictCatagory} = require('../services/genAi');
 
 const addExpense = async (req, res) => {
@@ -120,9 +122,74 @@ const deleteExpense = async (req, res) => {
   }
 };
 
-const suggestCategory = async (req,res) => {
+function uploadToS3(data, filename) {
+    const s3bucket = new AWS.S3({
+        accessKeyId: process.env.IAM_USER_KEY,
+        secretAccessKey: process.env.IAM_USER_SECRET,
+        region: process.env.AWS_REGION
+    });
+
+    const params = {
+        Bucket: process.env.BUCKET_NAME,
+        Key: filename,
+        Body: data,
+        ACL: 'public-read'
+    };
+
+    return new Promise((resolve, reject) => {
+        s3bucket.upload(params, (err, s3response) => {
+            if (err) {
+                console.log('Something went wrong', err);
+                reject(err);
+            } else {
+                console.log('Success', s3response);
+                resolve(s3response.Location);
+            }
+        });
+    });
+}
+
+const dowlodeExpense = async (req, res) => {
+  console.log(" hii this is downlode")
   
-try {
+  try {
+    const expenses = await createExpenseTable.findAll({
+      where: { userId: req.user.userId }
+    });
+    const stringiFiedExpenses = JSON.stringify(expenses);
+    const fileName = `Expense${req.user.userId}/${new Date().toISOString()}.txt`;
+    const fileUrl = await uploadToS3(stringiFiedExpenses , fileName);
+     
+    await DownloadedFile.create({
+      fileUrl: fileUrl,
+      userId: req.user.userId
+    });
+
+    
+    console.log("Fetched Expenses for S3:", expenses);
+    res.status(200).json({fileUrl,success:true});
+  } catch (error) {
+    console.error("Download Error:", error);
+    res.status(500).json({ message: "Failed to fetch expenses" });
+  }
+};
+
+
+const getDownloadHistory = async (req, res) => {
+  try {
+    const history = await DownloadedFile.findAll({
+      where: { userId: req.user.userId },
+      order: [['createdAt', 'DESC']]
+    });
+    res.status(200).json(history);
+  } catch (error) {
+    console.error("Download History Error:", error);
+    res.status(500).json({ message: "Failed to fetch download history" });
+  }
+};
+     
+const suggestCategory = async (req,res) => {
+  try {
     const {description} = req.body
     if(!description || description.trim().length < 3){
         res.status(400).json('Description is not sufficient');
@@ -142,5 +209,7 @@ module.exports = {
   getAllExpense,
   editExpense,
   deleteExpense,
-  suggestCategory
+  suggestCategory,
+  dowlodeExpense,
+  getDownloadHistory
 };

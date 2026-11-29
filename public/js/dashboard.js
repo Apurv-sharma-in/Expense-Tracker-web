@@ -335,23 +335,47 @@ function renderReportTables(filter) {
   `;
 }
 
-downloadReportBtn.addEventListener("click", () => {
+downloadReportBtn.addEventListener("click", async () => {
   if (localStorage.getItem("isPremium") !== "true") return;
 
-  let csvContent = "Date,Description,Category,Amount\n";
-  cachedExpenses.forEach((item) => {
-    const dateStr = new Date(item.createdAt).toLocaleDateString("en-GB");
-    csvContent += `"${dateStr}","${item.description}","${item.category}",${item.amount}\n`;
-  });
+  try {
+    const response = await axios.get("http://localhost:3000/user/download", config);
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "Day-to-Day-Expenses.csv";
-  a.click();
-  URL.revokeObjectURL(url);
+    if (response.status === 200 && response.data.fileUrl) {
+      const a = document.createElement("a");
+      a.href = response.data.fileUrl;
+      a.download = "myexpense.csv";
+      a.click();
+
+      fetchDownloadHistory();
+    } else {
+      throw new Error(response.data.message || "Failed to get S3 link");
+    }
+  } catch (error) {
+    console.error("S3 Download Error:", error);
+    alert(error.response?.data?.message || error.message || "Failed to download report");
+  }
 });
+
+async function fetchDownloadHistory() {
+  try {
+    const response = await axios.get("http://localhost:3000/user/download-history", config);
+    const historyList = document.getElementById("downloadHistoryList");
+    historyList.innerHTML = "";
+
+    response.data.forEach((item, index) => {
+      const li = document.createElement("li");
+      li.style.padding = "8px 12px";
+      li.style.marginBottom = "6px";
+      li.style.backgroundColor = "#f3f4f6";
+      li.style.borderRadius = "4px";
+      li.innerHTML = `<a href="${item.fileUrl}" target="_blank" style="color: #008b8b; font-weight: bold;">Report #${index + 1} — Downloaded on ${new Date(item.createdAt).toLocaleString("en-IN")}</a>`;
+      historyList.appendChild(li);
+    });
+  } catch (error) {
+    console.error("Failed to fetch download history:", error);
+  }
+}
 
 
 

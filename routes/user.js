@@ -13,6 +13,8 @@ router.post('/login',userController.checkLogin);
 
 router.get('/',authentication, expenseController.getAllExpense);
 router.post('/',authentication,expenseController.addExpense);
+router.get('/download',authentication,expenseController.dowlodeExpense)
+router.get('/download-history',authentication,expenseController.getDownloadHistory)
 router.put('/:id',authentication,expenseController.editExpense);
 router.delete('/:id',authentication,expenseController.deleteExpense);
 
