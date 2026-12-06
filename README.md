@@ -1,22 +1,22 @@
 # 💰 Full-Stack Expense Tracker Web Application
 
 <p align="left">
-  <img src="https://shields.io" />
-  <img src="https://shields.io" />
-  <img src="https://shields.io" />
-  <img src="https://shields.io" />
-  <img src="https://shields.io" />
-  <img src="https://shields.io" />
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express.js" />
+  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
+  <img src="https://img.shields.io/badge/Sequelize-52B0E7?style=for-the-badge&logo=sequelize&logoColor=white" alt="Sequelize" />
+  <img src="https://img.shields.io/badge/AWS_EC2_%7C_RDS_%7C_S3-232F3E?style=for-the-badge&logo=amazonaws&logoColor=white" alt="AWS" />
+  <img src="https://img.shields.io/badge/Gemini_AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini AI" />
 </p>
 
-A production-ready, full-stack **Expense Tracker** built using the **MVC + Services** architecture. It supports secure user authentication, ACID-compliant expense tracking, **Cashfree** premium memberships, **Google Gemini AI** auto-categorization, **AWS S3** cloud report downloads, **Brevo** password recovery, and cloud deployment on **AWS EC2 + RDS**.
+A full-stack **Expense Tracker** built using the **MVC + Services** architecture. It supports secure user authentication, ACID-compliant expense tracking, **Cashfree** premium memberships, **Google Gemini AI** auto-categorization, **AWS S3** cloud report downloads, **Brevo** password recovery, and cloud deployment on **AWS EC2 + RDS**.
 
 ---
 
 ## ✨ Key Features
 
 - **🔐 Authentication & Security:** User signup/login with **Bcrypt** password hashing and stateless **JWT** authorization middleware (`middleware/auth.js`).
-- **⚡ ACID-Compliant Expense Management:** Add, view, edit, and delete expenses with **Sequelize transactions** (`sequelize.transaction()`) to guarantee data consistency between individual expense rows and user total expense balances.
+- **⚡ ACID-Compliant Expense Management:** Add, view, edit, and delete expenses with **Sequelize transactions** (`sequelize.transaction()`) to maintain data consistency between individual expense rows and user total expense balances.
 - **🤖 AI-Powered Auto-Categorization:** Integrates **Google Gemini AI API** to automatically predict expense categories from user descriptions.
 - **💳 Premium Membership (Cashfree Gateway):** End-to-end **Cashfree Payment Gateway** order creation and server-side payment verification to unlock premium features.
 - **🏆 Premium Leaderboard & Pagination:** Optimized SQL `GROUP BY` leaderboard ranking users by total spending, paired with dynamic **server-side pagination** (`limit` & `offset`) and customizable rows-per-page.
